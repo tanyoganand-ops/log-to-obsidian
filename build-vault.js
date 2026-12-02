@@ -449,17 +449,17 @@ function renderDashboard(model, privMode) {
   const { projects, asOf, cfg } = model;
   const stale = cfg.staleDays, recent = cfg.recentDays;
   const vis = (p) => !(privMode && p.private);
-  const out = ['---', 'tags: ["dashboard"]', '---', '# Dashboard', '',
+  const out = ['---', 'tags: ["dashboard"]', '---', '',
     'As of ' + asOf + '. The Dataview tables update live in Obsidian. The static tables below each one are a snapshot from the last build, for use without the plugin.', ''];
   const dv = (q) => ['```dataview', q, '```', ''];
   out.push('## Pending by project', '', ...dv('TABLE WITHOUT ID file.link AS Project, status AS Status, pending_count AS Pending, next_action AS "Next action"\nFROM "Projects"\nWHERE pending_count > 0\nSORT pending_count DESC'));
-  out.push('Static:', '', '| Project | Status | Pending | Next action |', '| --- | --- | --- | --- |');
+  out.push('Static snapshot (no plugin needed):', '', '| Project | Status | Pending | Next action |', '| --- | --- | --- | --- |');
   const pend = projects.filter((p) => p.parsed.pending.length > 0).sort((a, b) => b.parsed.pending.length - a.parsed.pending.length || (a.name < b.name ? -1 : 1));
   for (const p of pend) out.push('| [[' + p.name + ']] | ' + p.status + ' | ' + p.parsed.pending.length + ' | ' + (vis(p) ? cellEsc(oneLine(p.nextAction, 160)) : '') + ' |');
   if (!pend.length) out.push('| None | | | |');
   out.push('');
   out.push('## Delivered in the last ' + recent + ' days', '', ...dv('TABLE WITHOUT ID file.link AS Deliverable, type AS Type, date AS Date, project AS Project\nFROM "Deliverables"\nWHERE date >= date(today) - dur(' + recent + ' days)\nSORT date DESC'));
-  out.push('Static:', '', '| Deliverable | Type | Date | Project |', '| --- | --- | --- | --- |');
+  out.push('Static snapshot (no plugin needed):', '', '| Deliverable | Type | Date | Project |', '| --- | --- | --- | --- |');
   const rec = [];
   for (const p of projects) if (vis(p)) for (const f of p.files) { const d = daysBetween(f.date, asOf); if (d >= 0 && d <= recent) rec.push({ p, f }); }
   rec.sort((a, b) => (a.f.date < b.f.date ? 1 : a.f.date > b.f.date ? -1 : a.f.note < b.f.note ? -1 : 1));
@@ -467,20 +467,20 @@ function renderDashboard(model, privMode) {
   if (!rec.length) out.push('| None | | | |');
   out.push('');
   out.push('## Stale (no entry for ' + stale + '+ days)', '', ...dv('TABLE WITHOUT ID file.link AS Project, status AS Status, last_touched AS "Last touched"\nFROM "Projects"\nWHERE status != "done" AND status != "parked" AND date(today) - date(last_touched) >= dur(' + stale + ' days)\nSORT last_touched ASC'));
-  out.push('Static:', '', '| Project | Status | Last touched | Days quiet |', '| --- | --- | --- | --- |');
+  out.push('Static snapshot (no plugin needed):', '', '| Project | Status | Last touched | Days quiet |', '| --- | --- | --- | --- |');
   const st = projects.filter((p) => p.status !== 'done' && p.status !== 'parked' && p.lastTouched && daysBetween(p.lastTouched, asOf) >= stale)
     .sort((a, b) => (a.lastTouched < b.lastTouched ? -1 : a.lastTouched > b.lastTouched ? 1 : a.name < b.name ? -1 : 1));
   for (const p of st) out.push('| [[' + p.name + ']] | ' + p.status + ' | ' + p.lastTouched + ' | ' + daysBetween(p.lastTouched, asOf) + ' |');
   if (!st.length) out.push('| None | | | |');
   out.push('');
   out.push('## Blocked and waiting', '', ...dv('TABLE WITHOUT ID file.link AS Project, status AS Status, next_action AS "Next action"\nFROM "Projects"\nWHERE status = "blocked" OR status = "waiting"\nSORT status ASC'));
-  out.push('Static:', '', '| Project | Status | Next action |', '| --- | --- | --- |');
+  out.push('Static snapshot (no plugin needed):', '', '| Project | Status | Next action |', '| --- | --- | --- |');
   const bw = projects.filter((p) => p.status === 'blocked' || p.status === 'waiting');
   for (const p of bw) out.push('| [[' + p.name + ']] | ' + p.status + ' | ' + (vis(p) ? cellEsc(oneLine(p.nextAction, 160)) : '') + ' |');
   if (!bw.length) out.push('| None | | |');
   out.push('');
   out.push('## Counts per status', '', ...dv('TABLE WITHOUT ID status AS Status, length(rows) AS Projects\nFROM "Projects"\nGROUP BY status'));
-  out.push('Static:', '', '| Status | Projects |', '| --- | --- |');
+  out.push('Static snapshot (no plugin needed):', '', '| Status | Projects |', '| --- | --- |');
   for (const s of ['active', 'waiting', 'blocked', 'done', 'parked']) out.push('| ' + s + ' | ' + projects.filter((p) => p.status === s).length + ' |');
   out.push('');
   out.push(MARK);
