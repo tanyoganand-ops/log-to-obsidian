@@ -1,7 +1,6 @@
 ---
 tags: ["dashboard"]
 ---
-# Dashboard
 
 As of 2026-11-27. The Dataview tables update live in Obsidian. The static tables below each one are a snapshot from the last build, for use without the plugin.
 
@@ -14,7 +13,7 @@ WHERE pending_count > 0
 SORT pending_count DESC
 ```
 
-Static:
+Static snapshot (no plugin needed):
 
 | Project | Status | Pending | Next action |
 | --- | --- | --- | --- |
@@ -31,7 +30,7 @@ WHERE date >= date(today) - dur(7 days)
 SORT date DESC
 ```
 
-Static:
+Static snapshot (no plugin needed):
 
 | Deliverable | Type | Date | Project |
 | --- | --- | --- | --- |
@@ -49,7 +48,7 @@ WHERE status != "done" AND status != "parked" AND date(today) - date(last_touche
 SORT last_touched ASC
 ```
 
-Static:
+Static snapshot (no plugin needed):
 
 | Project | Status | Last touched | Days quiet |
 | --- | --- | --- | --- |
@@ -64,7 +63,7 @@ WHERE status = "blocked" OR status = "waiting"
 SORT status ASC
 ```
 
-Static:
+Static snapshot (no plugin needed):
 
 | Project | Status | Next action |
 | --- | --- | --- |
@@ -78,7 +77,7 @@ FROM "Projects"
 GROUP BY status
 ```
 
-Static:
+Static snapshot (no plugin needed):
 
 | Status | Projects |
 | --- | --- |
