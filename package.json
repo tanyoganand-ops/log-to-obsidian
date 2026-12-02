@@ -1,6 +1,6 @@
 {
   "name": "log-to-obsidian",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Offline tool: plain-text PROGRESS-LOG.md files to a linked Obsidian vault with a dashboard.",
   "private": true,
   "engines": { "node": ">=18" },
